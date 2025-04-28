@@ -1,0 +1,11 @@
+<!-- voters/templates/voters/logout.html -->
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2 class="card-title">Logout Successful</h2>
+    <div class="alert alert-success">
+        You have been logged out successfully.
+    </div>
+    <a href="{% url 'voter_login' %}" class="btn btn-primary btn-block">Login Again</a>
+</div>
+{% endblock %}

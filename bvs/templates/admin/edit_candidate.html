@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Edit Candidate</h2>
+<form method="post">
+    {% csrf_token %}
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" value="{{ candidate.name }}" required><br>
+    <label for="party">Party:</label>
+    <input type="text" id="party" name="party" value="{{ candidate.party }}" required><br>
+    <button type="submit">Update Candidate</button>
+</form>
+{% if messages %}
+<ul>
+    {% for message in messages %}
+    <li>{{ message }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

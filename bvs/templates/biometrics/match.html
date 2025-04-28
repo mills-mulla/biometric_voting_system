@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Biometric Data Matching</h2>
+<p>Please place your finger on the sensor to match your fingerprint.</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Match Fingerprint</button>
+</form>
+{% if messages %}
+<ul>
+    {% for message in messages %}
+    <li>{{ message }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

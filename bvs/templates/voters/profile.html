@@ -1,0 +1,22 @@
+<!-- voters/templates/voters/profile.html -->
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <div class="profile-card">
+        <div class="profile-avatar">
+            {{ voter.name|first|upper }}
+        </div>
+        <div class="profile-details">
+            <h2 class="profile-name">{{ voter.name }}</h2>
+            <div class="profile-meta">
+                <p><strong>National ID:</strong> {{ voter.national_id }}</p>
+                <p><strong>Registration Date:</strong> {{ voter.created_at|date:"F j, Y" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center">
+        <a href="{% url 'voter_logout' %}" class="btn btn-outline">Logout</a>
+    </div>
+</div>
+{% endblock %}

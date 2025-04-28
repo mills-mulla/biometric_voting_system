@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+<h2>Admin Dashboard</h2>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<h3>Voters</h3>
+<ul>
+    {% for voter in voters %}
+    <li>{{ voter.name }} ({{ voter.national_id }}) - <a href="{% url 'edit_voter' voter.id %}">Edit</a> | <a href="{% url 'delete_voter' voter.id %}">Delete</a></li>
+    {% endfor %}
+</ul>
+<a href="{% url 'add_voter' %}">Add New Voter</a>
+
+<h3>Candidates</h3>
+<ul>
+    {% for candidate in candidates %}
+    <li>{{ candidate.name }} ({{ candidate.party }}) - <a href="{% url 'edit_candidate' candidate.id %}">Edit</a> | <a href="{% url 'delete_candidate' candidate.id %}">Delete</a></li>
+    {% endfor %}
+</ul>
+<a href="{% url 'add_candidate' %}">Add New Candidate</a>
+{% endblock %}

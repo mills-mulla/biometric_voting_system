@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Add New Candidate</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required><br>
+
+    <label for="party">Party:</label>
+    <input type="text" id="party" name="party" required><br>
+
+    <label for="position">Position:</label>
+    <select id="position" name="position" required>
+        <option value="">Select position</option>
+        <option value="president">President</option>
+        <option value="vice_president">Vice President</option>
+        <option value="secretary">Secretary</option>
+        <option value="treasurer">Treasurer</option>
+    </select><br>
+
+    <label for="region">Region:</label>
+    <select id="region" name="region" required>
+        <option value="">Select region</option>
+        <option value="north">North</option>
+        <option value="south">South</option>
+        <option value="east">East</option>
+        <option value="west">West</option>
+        <option value="central">Central</option>
+    </select><br>
+
+    <label for="bio">Bio:</label><br>
+    <textarea id="bio" name="bio" rows="4" cols="50"></textarea><br>
+
+    <label for="age">Age:</label>
+    <input type="number" id="age" name="age" min="18"><br>
+
+    <label for="qualification">Qualification:</label>
+    <input type="text" id="qualification" name="qualification"><br>
+
+    <label for="experience_years">Years of Experience:</label>
+    <input type="number" id="experience_years" name="experience_years" min="0"><br>
+
+    <label for="contact_email">Contact Email:</label>
+    <input type="email" id="contact_email" name="contact_email"><br>
+
+    <label for="manifesto">Manifesto:</label><br>
+    <textarea id="manifesto" name="manifesto" rows="4" cols="50"></textarea><br>
+
+    <label for="image">Candidate Image:</label>
+    <input type="file" id="image" name="image" accept="image/*"><br>
+
+    <button type="submit">Add Candidate</button>
+</form>
+
+{% if messages %}
+<ul>
+    {% for message in messages %}
+    <li>{{ message }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
