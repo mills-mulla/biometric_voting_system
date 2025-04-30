@@ -697,8 +697,12 @@ p {
     }
     
     .auth-info {
-        flex-direction: column;
+        flex-direction:row;
         gap: 0.5rem;
+    }
+    .auth-info a{
+        width: 90px;
+
     }
     
     .btn {
@@ -782,3 +786,133 @@ p {
 .mb-4 { margin-bottom: 2rem; }
 .p-2 { padding: 1rem; }
 .p-4 { padding: 2rem; }
+
+@media (max-width: 369px) {
+    :root {
+        --header-height: 50px;
+        --border-radius: 6px;
+        --border-radius-lg: 8px;
+    }
+
+    /* Typography adjustments */
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+    h4 { font-size: 1.1rem; }
+
+    /* Layout adjustments */
+    .container {
+        padding: 0 0.75rem;
+    }
+
+    .main-content {
+        padding: 1rem 0;
+    }
+
+    /* Header adjustments */
+    .logo {
+        font-size: 1.1rem;
+    }
+
+    .logo-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    /* Button adjustments */
+    .btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    /* Card adjustments */
+    .card {
+        padding: 1rem;
+    }
+
+    /* Form adjustments */
+    .form-control {
+        padding: 0.75rem;
+    }
+
+    /* Voting interface adjustments */
+    .candidate-option {
+        padding: 1rem;
+    }
+
+    .candidate-image {
+        width: 50px;
+        height: 50px;
+        margin-bottom: 0.75rem;
+    }
+
+    /* Profile adjustments */
+    .profile-card {
+        padding: 1rem;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 70px;
+        height: 70px;
+        font-size: 1.75rem;
+    }
+
+    .profile-name {
+        font-size: 1.25rem;
+    }
+
+    .profile-stats {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .auth-info {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: .2rem;
+    }
+    .auth-info a{
+        width: 80px;
+
+    }
+
+    /* Auth adjustments */
+    .auth-card {
+        border-radius: var(--border-radius-lg);
+    }
+
+    .auth-header {
+        padding: 1.5rem;
+    }
+
+    .auth-body {
+        padding: 1.5rem;
+    }
+
+    /* Footer adjustments */
+    .footer {
+        padding: 2rem 0;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .footer-links {
+        text-align: center;
+    }
+
+    /* Utility classes */
+    .p-2 { padding: 0.75rem; }
+    .p-4 { padding: 1.5rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+}
+

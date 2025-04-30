@@ -83,6 +83,17 @@
             alert("Error capturing face: " + error.message);
         }
     }
+
+    async function switchCamera() {
+        if (cameraStream) {
+            stopCameraStream(cameraStream); // Stop the current camera
+        }
+        const currentFacingMode = cameraStream && cameraStream.getVideoTracks()[0].getSettings().facingMode;
+        const newFacingMode = currentFacingMode === 'user' ? 'environment' : 'user'; // Toggle between user and environment
+
+        await initCamera(newFacingMode); // Initialize with the new facing mode
+    }
+
         // Load models with error handling
     async function loadModels() {
         try {
