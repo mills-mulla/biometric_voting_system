@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Results Pending — BVS{% endblock %}
+{% block content %}
+<div style="max-width:var(--form-max);margin-inline:auto;padding-block:3rem">
+  <div class="card animate-fade-up">
+    <div class="card__body text-center" style="padding:3rem">
+      <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+      <h2>Results Not Yet Published</h2>
+      <p class="text-muted mt-1 mb-4">
+        Results for <strong>{{ election.title }}</strong> will be published once voting closes
+        and the Election Admin releases them.
+      </p>
+      <div class="badge badge--{{ election.status }}" style="font-size:.9rem;padding:.4rem 1rem">
+        Current status: {{ election.get_status_display }}
+      </div>
+      <div class="mt-4">
+        <a href="{% url 'voting:home' %}" class="btn btn--outline">Back to Elections</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

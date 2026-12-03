@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Register for Election — BVS{% endblock %}
+{% block content %}
+<div style="max-width:var(--form-max);margin-inline:auto;padding-block:2rem">
+  <a href="{% url 'voting:home' %}" class="btn btn--ghost btn--sm mb-3">← Back</a>
+  <div class="card animate-fade-up">
+    <div class="card__body text-center" style="padding:2.5rem">
+      <div style="font-size:3rem;margin-bottom:1rem">📋</div>
+      <h2>Register to Vote</h2>
+      <p class="text-muted mt-1 mb-4">
+        You are registering for:<br>
+        <strong style="color:var(--gray-800)">{{ election.title }}</strong>
+      </p>
+      <p class="text-muted mb-4" style="font-size:.9rem">
+        Your registration will be reviewed by an Election Officer before you can vote.
+        You will be able to vote once approved.
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--primary btn--lg btn--full">
+          Submit Registration
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

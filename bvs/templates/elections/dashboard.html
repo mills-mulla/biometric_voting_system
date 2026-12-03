@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Elections Dashboard — BVS{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+  <div>
+    <h2>Elections</h2>
+    <p class="text-muted mt-1">Manage elections, positions and candidates</p>
+  </div>
+  <a href="{% url 'elections:create' %}" class="btn btn--primary">+ New Election</a>
+</div>
+
+{% if elections %}
+  <div class="grid-2">
+    {% for election in elections %}
+    <div class="card animate-fade-up">
+      <div class="card__header">
+        <div>
+          <div class="card__title">{{ election.title }}</div>
+          <div class="card__subtitle">Created by {{ election.created_by.full_name }}</div>
+        </div>
+        <span class="badge badge--{{ election.status }}">{{ election.get_status_display }}</span>
+      </div>
+      <div class="card__body" style="padding-top:1rem">
+        {% if election.description %}
+          <p style="font-size:.9rem;margin-bottom:1rem">{{ election.description|truncatewords:20 }}</p>
+        {% endif %}
+        <div class="flex gap-1 flex-wrap">
+          <a href="{% url 'elections:detail' election.pk %}" class="btn btn--outline btn--sm">Manage</a>
+          {% if election.results_visible %}
+            <a href="{% url 'voting:results' election.pk %}" class="btn btn--ghost btn--sm">Results</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="card__body text-center" style="padding:3rem">
+      <div style="font-size:3rem;margin-bottom:1rem">🗳</div>
+      <h3>No elections yet</h3>
+      <p class="text-muted mt-1 mb-3">Create your first election to get started.</p>
+      <a href="{% url 'elections:create' %}" class="btn btn--primary">Create Election</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

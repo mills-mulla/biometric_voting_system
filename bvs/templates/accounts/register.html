@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Register — BVS{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js" defer></script>
+{% endblock %}
+{% block content %}
+<div style="max-width:540px;margin-inline:auto;padding-block:2rem">
+  <div class="text-center mb-4 animate-fade-up">
+    <div style="font-size:3rem;margin-bottom:.5rem">📝</div>
+    <h1 style="font-size:1.75rem">Create your account</h1>
+    <p class="text-muted mt-1">Register to participate in elections</p>
+  </div>
+
+  <div class="card animate-fade-up">
+    <div class="card__body">
+      <form method="post" id="registerForm" novalidate>
+        {% csrf_token %}
+        <input type="hidden" id="facial_data" name="facial_data">
+        <input type="hidden" id="challenge_id" name="challenge_id">
+
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full name <span class="required">*</span></label>
+          <input class="form-control" type="text" id="full_name" name="full_name"
+                 autocomplete="name" required placeholder="Jane Doe">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="national_id">National ID <span class="required">*</span></label>
+          <input class="form-control" type="text" id="national_id" name="national_id"
+                 required placeholder="e.g. 12345678" inputmode="numeric">
+          <p class="form-hint">Minimum 6 digits</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email address <span class="required">*</span></label>
+          <input class="form-control" type="email" id="email" name="email"
+                 autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span class="required">*</span></label>
+          <input class="form-control" type="password" id="password" name="password"
+                 autocomplete="new-password" required placeholder="Min 8 characters">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm password <span class="required">*</span></label>
+          <input class="form-control" type="password" id="confirm_password" name="confirm_password"
+                 autocomplete="new-password" required placeholder="Repeat password">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Face enrollment -->
+        <div class="mb-3">
+          <h5 class="mb-1">📸 Face Enrollment</h5>
+          <p class="text-muted" style="font-size:.875rem;margin-bottom:1rem">
+            Your face is verified server-side and stored encrypted. Required to vote.
+          </p>
+          <div class="camera-box mb-2" id="cameraBox">
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <div class="camera-placeholder__icon">📷</div>
+              <p style="font-size:.875rem">Camera not active</p>
+            </div>
+            <video id="video" autoplay playsinline style="display:none"></video>
+            <canvas id="canvas" style="display:none"></canvas>
+            <div class="face-guide" id="faceGuide" style="display:none">
+              <div class="face-guide__oval"></div>
+            </div>
+            <div class="liveness-overlay" id="livenessOverlay" style="display:none">
+              <p class="liveness-instruction" id="livenessText"></p>
+            </div>
+          </div>
+          <div class="flex gap-1 flex-wrap">
+            <button type="button" class="btn btn--outline btn--sm" id="startCameraBtn" onclick="startCamera()">
+              Enable Camera
+            </button>
+            <button type="button" class="btn btn--primary btn--sm" id="captureBtn" disabled onclick="startLiveness()">
+              Start Liveness Check
+            </button>
+          </div>
+          <div id="captureStatus" class="mt-2" style="display:none">
+            <div class="flex items-center gap-1">
+              <div class="spinner"></div>
+              <span class="text-muted" style="font-size:.875rem" id="captureStatusText">Processing…</span>
+            </div>
+          </div>
+          <div id="enrollSuccess" class="alert alert--success mt-2" style="display:none">
+            <span class="alert__icon">✅</span>
+            <span>Face enrolled successfully. You can now submit.</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full btn--lg" id="submitBtn" disabled>
+          Complete Registration
+        </button>
+      </form>
+      <div class="divider"></div>
+      <p class="text-center text-muted" style="font-size:.9rem">
+        Already registered? <a href="{% url 'accounts:login' %}" class="text-brand fw-600">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const MODELS_URL = "{% static 'models' %}";
+const CHALLENGE_URL = "{% url 'api:liveness_challenge' %}";
+const ENROLL_URL = "{% url 'api:enroll_face' %}";
+const CSRF = "{{ csrf_token }}";
+
+let stream = null;
+let modelsLoaded = false;
+let challengeId = null;
+let challengeAction = null;
+
+async function loadModels() {
+  if (modelsLoaded) return true;
+  try {
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODELS_URL),
+      faceapi.nets.faceLandmark68Net.loadFromUri(MODELS_URL),
+      faceapi.nets.faceRecognitionNet.loadFromUri(MODELS_URL),
+    ]);
+    modelsLoaded = true;
+    return true;
+  } catch(e) { return false; }
+}
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:'user', width:360, height:270 }, audio:false });
+    const video = document.getElementById('video');
+    video.srcObject = stream;
+    video.style.display = 'block';
+    document.getElementById('cameraPlaceholder').style.display = 'none';
+    document.getElementById('faceGuide').style.display = 'flex';
+    document.getElementById('captureBtn').disabled = false;
+    document.getElementById('startCameraBtn').textContent = '✅ Camera Active';
+    await loadModels();
+  } catch(e) { alert('Camera error: ' + e.message); }
+}
+
+async function startLiveness() {
+  setStatus('Requesting liveness challenge…');
+  try {
+    const r = await fetch(CHALLENGE_URL, {
+      method:'POST', headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/json'}
+    });
+    const data = await r.json();
+    challengeId = data.challenge_id;
+    challengeAction = data.action;
+    document.getElementById('livenessText').textContent = data.action_label;
+    document.getElementById('livenessOverlay').style.display = 'flex';
+    document.getElementById('captureBtn').textContent = 'Capture Now';
+    document.getElementById('captureBtn').onclick = captureAndEnroll;
+    setStatus('Please ' + data.action_label.toLowerCase() + ', then tap Capture Now');
+  } catch(e) { setStatus(''); alert('Could not get challenge: ' + e.message); }
+}
+
+async function captureAndEnroll() {
+  setStatus('Capturing face…');
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const imageB64 = canvas.toDataURL('image/jpeg', .9).split(',')[1];
+
+  setStatus('Enrolling face on server…');
+  try {
+    const r = await fetch(ENROLL_URL, {
+      method:'POST',
+      headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/json'},
+      body: JSON.stringify({ image_b64: imageB64, challenge_id: challengeId }),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      document.getElementById('facial_data').value = imageB64;
+      document.getElementById('challenge_id').value = challengeId;
+      document.getElementById('enrollSuccess').style.display = 'flex';
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('captureBtn').disabled = true;
+      document.getElementById('livenessOverlay').style.display = 'none';
+      setStatus('');
+      if (stream) stream.getTracks().forEach(t => t.stop());
+    } else {
+      setStatus('');
+      alert(data.error || 'Enrollment failed. Please try again.');
+    }
+  } catch(e) { setStatus(''); alert('Network error: ' + e.message); }
+}
+
+function setStatus(msg) {
+  const el = document.getElementById('captureStatus');
+  const txt = document.getElementById('captureStatusText');
+  el.style.display = msg ? 'block' : 'none';
+  txt.textContent = msg;
+}
+</script>
+{% endblock %}

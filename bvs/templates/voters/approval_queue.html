@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Approval Queue — BVS{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+  <div>
+    <h2>Voter Approval Queue</h2>
+    <p class="text-muted mt-1">{{ entries|length }} pending registration{{ entries|length|pluralize }}</p>
+  </div>
+</div>
+
+{% if entries %}
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Voter</th>
+            <th>National ID</th>
+            <th>Election</th>
+            <th>Registered</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr>
+            <td>
+              <div class="flex items-center gap-2">
+                <div class="avatar" style="width:36px;height:36px;font-size:.875rem">{{ entry.voter.full_name|first|upper }}</div>
+                <div>
+                  <div class="fw-600">{{ entry.voter.full_name }}</div>
+                  <div class="text-muted" style="font-size:.8125rem">{{ entry.voter.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td><code style="font-size:.875rem">{{ entry.voter.national_id }}</code></td>
+            <td style="font-size:.875rem">{{ entry.voter_roll.election.title }}</td>
+            <td style="font-size:.8125rem;color:var(--gray-500)">{{ entry.registered_at|date:"M j, Y H:i" }}</td>
+            <td>
+              <div class="flex gap-1">
+                <form method="post" action="{% url 'voters:review_entry' entry.pk %}" style="display:inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="approve">
+                  <button type="submit" class="btn btn--success btn--sm">Approve</button>
+                </form>
+                <button class="btn btn--danger btn--sm"
+                        onclick="showReject('{{ entry.pk }}')">Reject</button>
+              </div>
+              <div id="reject_{{ entry.pk }}" style="display:none;margin-top:.5rem">
+                <form method="post" action="{% url 'voters:review_entry' entry.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="reject">
+                  <input class="form-control" type="text" name="reason"
+                         placeholder="Reason for rejection" style="margin-bottom:.4rem">
+                  <button type="submit" class="btn btn--danger btn--sm">Confirm Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <div class="card__body text-center" style="padding:3rem">
+      <div style="font-size:3rem;margin-bottom:1rem">✅</div>
+      <h3>Queue is empty</h3>
+      <p class="text-muted mt-1">No pending voter registrations.</p>
+    </div>
+  </div>
+{% endif %}
+
+<script>
+function showReject(id) {
+  const el = document.getElementById('reject_' + id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

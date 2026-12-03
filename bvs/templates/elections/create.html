@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}New Election — BVS{% endblock %}
+{% block content %}
+<div style="max-width:var(--form-max);margin-inline:auto;padding-block:2rem">
+  <a href="{% url 'elections:dashboard' %}" class="btn btn--ghost btn--sm mb-3">← Back</a>
+  <h2 class="mb-1">Create Election</h2>
+  <p class="text-muted mb-4">Elections start in Draft. Add positions and candidates before opening registration.</p>
+  <div class="card animate-fade-up">
+    <div class="card__body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="title">Election title <span class="required">*</span></label>
+          <input class="form-control" type="text" id="title" name="title" required
+                 placeholder="e.g. Student Council Elections 2025">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3"
+                    placeholder="Optional — describe the purpose of this election"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Create Election</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

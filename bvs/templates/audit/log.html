@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log — BVS{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+  <div>
+    <h2>Public Audit Log</h2>
+    <p class="text-muted mt-1">Every action is recorded and hash-chained. Anyone can verify integrity.</p>
+  </div>
+  <button class="btn btn--outline btn--sm" id="verifyBtn" onclick="verifyChain()">
+    🔍 Verify Chain
+  </button>
+</div>
+
+<div id="verifyResult" class="mb-3" style="display:none"></div>
+
+<!-- Filter -->
+<div class="card mb-3">
+  <div class="card__body" style="padding:1rem">
+    <form method="get" class="flex gap-2 flex-wrap items-center">
+      <select class="form-control" name="election" style="max-width:280px">
+        <option value="">All elections</option>
+        {% for e in elections %}
+          <option value="{{ e.id }}" {% if selected_election == e.id|stringformat:'s' %}selected{% endif %}>
+            {{ e.title }}
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+      {% if selected_election %}
+        <a href="{% url 'audit:public' %}" class="btn btn--ghost btn--sm">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card animate-fade-up">
+  {% if page.object_list %}
+    <div style="padding:.75rem 1rem;border-bottom:1px solid var(--gray-100)">
+      <div class="audit-row" style="font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-500)">
+        <span>Timestamp</span>
+        <span>Event</span>
+        <span>Actor</span>
+      </div>
+    </div>
+    {% for entry in page.object_list %}
+    <div class="audit-row">
+      <span class="audit-row__time">{{ entry.timestamp|date:"M j, Y H:i:s" }}</span>
+      <span class="audit-row__event">
+        {{ entry.get_event_type_display }}
+        {% if entry.election_id %}
+          <span class="text-muted" style="font-size:.8125rem"> · election {{ entry.election_id|truncatechars:8 }}</span>
+        {% endif %}
+      </span>
+      <span class="audit-row__actor">{{ entry.actor_role|default:"—" }}</span>
+    </div>
+    {% endfor %}
+
+    <!-- Pagination -->
+    {% if page.has_other_pages %}
+    <div class="card__footer flex items-center justify-between flex-wrap gap-2">
+      <span class="text-muted" style="font-size:.875rem">
+        Page {{ page.number }} of {{ page.paginator.num_pages }}
+      </span>
+      <div class="flex gap-1">
+        {% if page.has_previous %}
+          <a href="?page={{ page.previous_page_number }}{% if selected_election %}&election={{ selected_election }}{% endif %}"
+             class="btn btn--outline btn--sm">← Prev</a>
+        {% endif %}
+        {% if page.has_next %}
+          <a href="?page={{ page.next_page_number }}{% if selected_election %}&election={{ selected_election }}{% endif %}"
+             class="btn btn--outline btn--sm">Next →</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="card__body text-center" style="padding:3rem">
+      <p class="text-muted">No audit entries found.</p>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+async function verifyChain() {
+  const btn = document.getElementById('verifyBtn');
+  const result = document.getElementById('verifyResult');
+  btn.disabled = true;
+  btn.textContent = 'Verifying…';
+  try {
+    const r = await fetch("{% url 'audit:verify' %}");
+    const data = await r.json();
+    result.style.display = 'block';
+    result.innerHTML = `<div class="alert alert--${data.ok ? 'success' : 'danger'}">
+      <span class="alert__icon">${data.ok ? '✅' : '❌'}</span>
+      <span>${data.message} (${data.entries_checked} entries checked)</span>
+    </div>`;
+  } catch(e) {
+    result.style.display = 'block';
+    result.innerHTML = '<div class="alert alert--danger"><span class="alert__icon">❌</span><span>Verification request failed.</span></div>';
+  }
+  btn.disabled = false;
+  btn.textContent = '🔍 Verify Chain';
+}
+</script>
+{% endblock %}

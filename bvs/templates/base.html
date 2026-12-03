@@ -1,90 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Election System</title>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BVS — Secure Biometric Voting System">
+  <title>{% block title %}BVS Elections{% endblock %}</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <header class="header">
-        <div class="container header-content">
-            <div class="logo">
-                <span class="logo-icon">🗳️</span>
-                <span>BVS Elections System</span>
-                
-            </div>
-            <nav class="auth-info">
-                {% if request.session.voter_id %}
-                    <a href="{% url 'voter_profile' request.session.voter_id %}" class="btn btn-outline">
-                        <span class="btn-icon">👤</span>Profile
-                    </a>  
-                    <a href="{% url 'cast_vote' %}" class="btn btn-outline">
-                        <span class="btn-icon">✍️</span>Vote
-                    </a>          
-                    <a href="{% url 'view_results' %}" class="btn btn-outline">
-                        <span class="btn-icon">📊</span>Results
-                    </a>
-                    <a href="{% url 'voter_logout' %}" class="btn btn-outline">
-                        <span class="btn-icon">🚪</span>Logout
-                    </a>
-                {% else %}
-                    <a href="{% url 'view_results' %}" class="btn btn-outline">
-                        <span class="btn-icon">📊</span>Results
-                    </a>
-                    <a href="{% url 'voter_login' %}" class="btn btn-outline">
-                        <span class="btn-icon">🔑</span>Login
-                    </a>
-                    <a href="{% url 'register_voter' %}" class="btn btn-primary">
-                        <span class="btn-icon">📝</span>Register
-                    </a>
-                {% endif %}
-            </nav>
-            
-        </div>
-    </header>
 
-    <main class="container main-content">
-        {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} animate-fadeIn">
-                <span class="alert-icon">⚠️</span>
-                {{ message }}
-            </div>
-            {% endfor %}
-        </div>
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="container nav__inner">
+    <a href="{% url 'voting:home' %}" class="nav__brand">
+      <div class="nav__brand-icon" aria-hidden="true">🗳</div>
+      <span>BVS</span>
+    </a>
+    <div class="nav__links">
+      {% if user.is_authenticated %}
+        {% if user.role == 'voter' %}
+          <a href="{% url 'voting:home' %}" class="btn btn--ghost btn--sm">
+            <span>🏠</span><span>Home</span>
+          </a>
         {% endif %}
+        {% if user.role in 'election_admin,super_admin' %}
+          <a href="{% url 'elections:dashboard' %}" class="btn btn--ghost btn--sm">
+            <span>⚙️</span><span>Elections</span>
+          </a>
+        {% endif %}
+        {% if user.role == 'election_officer' or user.role == 'election_admin' or user.role == 'super_admin' %}
+          <a href="{% url 'voters:approval_queue' %}" class="btn btn--ghost btn--sm">
+            <span>✅</span><span>Approvals</span>
+          </a>
+        {% endif %}
+        <a href="{% url 'audit:public' %}" class="btn btn--ghost btn--sm">
+          <span>📋</span><span>Audit</span>
+        </a>
+        <a href="{% url 'accounts:logout' %}" class="btn btn--outline btn--sm">
+          <span>👤</span><span>{{ user.full_name|truncatechars:14 }}</span>
+        </a>
+      {% else %}
+        <a href="{% url 'audit:public' %}" class="btn btn--ghost btn--sm">
+          <span>📋</span><span>Audit</span>
+        </a>
+        <a href="{% url 'accounts:login' %}" class="btn btn--outline btn--sm">Login</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn--primary btn--sm">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
 
-        {% block content %}{% endblock %}
-    </main>
+<main class="main" id="main-content">
+  <div class="container">
+    {% if messages %}
+      <div class="mb-3" role="alert" aria-live="polite">
+        {% for message in messages %}
+          <div class="alert alert--{{ message.tags }} animate-fade-up">
+            <span class="alert__icon">
+              {% if message.tags == 'success' %}✅
+              {% elif message.tags == 'error' or message.tags == 'danger' %}❌
+              {% elif message.tags == 'warning' %}⚠️
+              {% else %}ℹ️{% endif %}
+            </span>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
 
-    <footer class="footer">
-        <div class="container footer-content">
-            <div class="footer-grid">
-                <div class="footer-section">
-                    <h4>About Us</h4>
-                    <p>Secure and transparent voting system for modern democracies.</p>
-                </div>
-                <div class="footer-section">
-                    <h4>Quick Links</h4>
-                    <ul>
-                        <li><a href="#">Privacy Policy</a></li>
-                        <li><a href="#">Terms of Service</a></li>
-                        <li><a href="#">FAQ</a></li>
-                    </ul>
-                </div>
-                <div class="footer-section">
-                    <h4>Contact</h4>
-                    <p>contact@electionsystem.com<br>+254</p>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>© 2025 BVS. All rights reserved. | Secure Voting System</p>
-            </div>
-        </div>
-    </footer>
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__heading">🗳 BVS Elections</div>
+        <p style="font-size:.875rem">Secure, transparent, biometric-verified elections for every organisation.</p>
+      </div>
+      <div>
+        <div class="footer__heading">Transparency</div>
+        <ul class="footer__links">
+          <li><a href="{% url 'audit:public' %}">Public Audit Log</a></li>
+          <li><a href="{% url 'audit:verify' %}">Verify Chain Integrity</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer__heading">Account</div>
+        <ul class="footer__links">
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'accounts:logout' %}">Logout</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Login</a></li>
+            <li><a href="{% url 'accounts:register' %}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© {% now "Y" %} BVS. All rights reserved. Audit log is publicly verifiable.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="{% static 'js/script.js' %}"></script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

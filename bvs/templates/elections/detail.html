@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}{{ election.title }} — BVS{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+  <div>
+    <a href="{% url 'elections:dashboard' %}" class="btn btn--ghost btn--sm mb-2">← Elections</a>
+    <h2>{{ election.title }}</h2>
+    <div class="flex items-center gap-1 mt-1 flex-wrap">
+      <span class="badge badge--{{ election.status }}">{{ election.get_status_display }}</span>
+      <span class="text-muted" style="font-size:.875rem">Created by {{ election.created_by.full_name }}</span>
+    </div>
+  </div>
+  {% if can_manage %}
+    {% with next=election.status %}
+      {% if next != 'archived' %}
+        <form method="post" action="{% url 'elections:advance' election.pk %}"
+              onsubmit="return confirm('Advance election status? This cannot be undone.')">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--primary">
+            Advance Status →
+          </button>
+        </form>
+      {% endif %}
+    {% endwith %}
+  {% endif %}
+</div>
+
+{% if election.description %}
+  <p class="text-muted mb-4">{{ election.description }}</p>
+{% endif %}
+
+<!-- Positions & Candidates -->
+<div class="mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <h3>Positions & Candidates</h3>
+    {% if can_manage and not election.is_locked %}
+      <button class="btn btn--outline btn--sm" onclick="toggleForm('addPositionForm')">+ Add Position</button>
+    {% endif %}
+  </div>
+
+  {% if can_manage and not election.is_locked %}
+    <div class="card mb-3" id="addPositionForm" style="display:none">
+      <div class="card__body">
+        <form method="post" action="{% url 'elections:add_position' election.pk %}">
+          {% csrf_token %}
+          <div class="flex gap-2 flex-wrap items-center">
+            <input class="form-control" type="text" name="title" placeholder="Position title e.g. President" required style="flex:1;min-width:200px">
+            <input class="form-control" type="number" name="order" placeholder="Order" value="0" style="width:90px">
+            <button type="submit" class="btn btn--primary btn--sm">Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if positions %}
+    {% for position in positions %}
+    <div class="card mb-3">
+      <div class="card__header">
+        <div>
+          <div class="card__title" style="font-size:1rem">{{ position.title }}</div>
+          <div class="card__subtitle">{{ position.candidates.count }} candidate{{ position.candidates.count|pluralize }}</div>
+        </div>
+        {% if can_manage and not election.is_locked %}
+          <button class="btn btn--outline btn--sm" onclick="toggleForm('addCandidateForm_{{ position.pk }}')">+ Candidate</button>
+        {% endif %}
+      </div>
+
+      {% if can_manage and not election.is_locked %}
+        <div id="addCandidateForm_{{ position.pk }}" style="display:none;padding:1rem;border-top:1px solid var(--gray-100)">
+          <form method="post" action="{% url 'elections:add_candidate' position.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="grid-2" style="gap:.75rem">
+              <div class="form-group" style="margin-bottom:.75rem">
+                <label class="form-label">Name *</label>
+                <input class="form-control" type="text" name="name" required placeholder="Full name">
+              </div>
+              <div class="form-group" style="margin-bottom:.75rem">
+                <label class="form-label">Party / Affiliation</label>
+                <input class="form-control" type="text" name="party" placeholder="Optional">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:.75rem">
+              <label class="form-label">Bio</label>
+              <textarea class="form-control" name="bio" rows="2" placeholder="Short biography"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:.75rem">
+              <label class="form-label">Photo</label>
+              <input class="form-control" type="file" name="image" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn--primary btn--sm">Add Candidate</button>
+          </form>
+        </div>
+      {% endif %}
+
+      {% if position.candidates.all %}
+        <div style="padding:.75rem 1.25rem">
+          {% for candidate in position.candidates.all %}
+            <div class="flex items-center gap-2 mb-2" style="padding:.625rem;border-radius:var(--radius);background:var(--gray-50)">
+              {% if candidate.image %}
+                <img src="{{ candidate.image.url }}" alt="{{ candidate.name }}"
+                     style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0">
+              {% else %}
+                <div class="avatar" style="width:40px;height:40px;font-size:.875rem">{{ candidate.name|first|upper }}</div>
+              {% endif %}
+              <div style="flex:1;min-width:0">
+                <div class="fw-600" style="font-size:.9375rem">{{ candidate.name }}</div>
+                {% if candidate.party %}<div class="text-muted" style="font-size:.8125rem">{{ candidate.party }}</div>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="padding:1rem 1.25rem;color:var(--gray-400);font-size:.875rem">No candidates yet.</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="card">
+      <div class="card__body text-center" style="padding:2rem">
+        <p class="text-muted">No positions added yet. Add positions first, then candidates.</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+{% if election.is_locked %}
+  <div class="alert alert--info">
+    <span class="alert__icon">🔒</span>
+    <span>Positions and candidates are locked — the election has passed Draft status.</span>
+  </div>
+{% endif %}
+
+<script>
+function toggleForm(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,15 +1,13 @@
 from django.urls import path
 from . import views
 
+app_name = 'elections'
+
 urlpatterns = [
-    # Voting Process
-    path('vote/', views.cast_vote, name='cast_vote'),
-
-    # Election Results
-    path('results/', views.view_results, name='view_results'),
-
-    # Candidate Management 
-    path('candidates/add/', views.add_candidate, name='add_candidate'),
-    path('candidates/edit/<int:candidate_id>/', views.edit_candidate, name='edit_candidate'),
-    path('candidates/delete/<int:candidate_id>/', views.delete_candidate, name='delete_candidate'),
+    path('', views.dashboard, name='dashboard'),
+    path('create/', views.create_election, name='create'),
+    path('<uuid:pk>/', views.election_detail, name='detail'),
+    path('<uuid:pk>/advance/', views.advance_status, name='advance'),
+    path('<uuid:pk>/positions/add/', views.add_position, name='add_position'),
+    path('positions/<uuid:position_pk>/candidates/add/', views.add_candidate, name='add_candidate'),
 ]

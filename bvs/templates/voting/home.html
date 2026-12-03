@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}My Elections — BVS{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h2>Elections</h2>
+  <p class="text-muted mt-1">Elections you can register for or vote in</p>
+</div>
+
+{% if elections %}
+  <div class="grid-2">
+    {% for election in elections %}
+      {% with entry=my_entries|default_if_none:None %}
+      <div class="card animate-fade-up">
+        <div class="card__header">
+          <div>
+            <div class="card__title">{{ election.title }}</div>
+            {% if election.description %}
+              <div class="card__subtitle">{{ election.description|truncatewords:12 }}</div>
+            {% endif %}
+          </div>
+          <span class="badge badge--{{ election.status }}">{{ election.get_status_display }}</span>
+        </div>
+        <div class="card__body" style="padding-top:1rem">
+          {% with my_entry=my_entries|default_if_none:None %}
+            {% if election.status == 'registration_open' %}
+              {% if election.pk in my_entries %}
+                {% with e=my_entries|default_if_none:None %}
+                  <span class="badge badge--{{ my_entries.status|default:'pending' }}">
+                    Registration {{ my_entries.status|default:'Pending' }}
+                  </span>
+                {% endwith %}
+              {% else %}
+                <a href="{% url 'voters:register_for_election' election.pk %}"
+                   class="btn btn--primary btn--sm">Register to Vote</a>
+              {% endif %}
+            {% elif election.status == 'voting_open' %}
+              {% if election.pk|stringformat:'s' in my_entries %}
+                <a href="{% url 'voting:cast' election.pk %}" class="btn btn--primary btn--sm">Cast Your Vote</a>
+              {% else %}
+                <span class="text-muted" style="font-size:.875rem">Registration closed</span>
+              {% endif %}
+            {% endif %}
+            {% if election.results_visible %}
+              <a href="{% url 'voting:results' election.pk %}" class="btn btn--outline btn--sm ml-1">View Results</a>
+            {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="card__body text-center" style="padding:3rem">
+      <div style="font-size:3rem;margin-bottom:1rem">🗳</div>
+      <h3>No active elections</h3>
+      <p class="text-muted mt-1">There are no elections open for registration or voting right now.</p>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

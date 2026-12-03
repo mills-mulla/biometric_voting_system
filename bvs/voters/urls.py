@@ -1,10 +1,10 @@
 from django.urls import path
 from . import views
 
+app_name = 'voters'
+
 urlpatterns = [
-    path('register/', views.register_voter, name='register_voter'),
-    path('login/', views.voter_login, name='voter_login'),
-    path('logout/', views.voter_logout, name='voter_logout'),  # Logout URL
-    path('profile/<int:voter_id>/', views.voter_profile, name='voter_profile'),  # Profile URL
-    path('register/success/', views.voter_registration_success, name='voter_registration_success')
+    path('register/<uuid:election_pk>/', views.register_for_election, name='register_for_election'),
+    path('approvals/', views.approval_queue, name='approval_queue'),
+    path('approvals/<uuid:entry_pk>/review/', views.review_entry, name='review_entry'),
 ]

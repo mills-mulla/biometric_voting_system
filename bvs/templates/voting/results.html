@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Results — {{ election.title }}{% endblock %}
+{% block content %}
+<div class="mb-4 animate-fade-up">
+  <h2>{{ election.title }}</h2>
+  <div class="flex items-center gap-2 mt-1 flex-wrap">
+    <span class="badge badge--results_published">Results Published</span>
+    <a href="{% url 'audit:public' %}?election={{ election.pk }}"
+       class="text-muted" style="font-size:.875rem">View audit log →</a>
+  </div>
+</div>
+
+{% for group in grouped %}
+<div class="card mb-4 animate-fade-up">
+  <div class="card__header">
+    <div>
+      <div class="card__title">{{ group.position.title }}</div>
+      <div class="card__subtitle">{{ group.total }} vote{{ group.total|pluralize }} cast</div>
+    </div>
+  </div>
+  <div class="card__body">
+    {% for item in group.candidates %}
+      {% with is_winner=forloop.first and group.total > 0 %}
+      <div class="result-row {% if is_winner %}result-row--winner{% endif %}">
+        <div class="result-row__header">
+          <div class="flex items-center gap-2">
+            {% if item.candidate.image %}
+              <img src="{{ item.candidate.image.url }}" alt="{{ item.candidate.name }}"
+                   style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
+            {% else %}
+              <div class="avatar" style="width:36px;height:36px;font-size:.875rem">
+                {{ item.candidate.name|first|upper }}
+              </div>
+            {% endif %}
+            <div>
+              <span class="result-row__name">{{ item.candidate.name }}</span>
+              {% if is_winner and group.total > 0 %}
+                <span class="winner-badge">🏆 Winner</span>
+              {% endif %}
+              {% if item.candidate.party %}
+                <div class="text-muted" style="font-size:.8125rem">{{ item.candidate.party }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="result-row__votes">{{ item.votes }} vote{{ item.votes|pluralize }}</span>
+            <span class="result-row__pct">{{ item.percent }}%</span>
+          </div>
+        </div>
+        <div class="progress">
+          <div class="progress__bar" style="width:{{ item.percent }}%"></div>
+        </div>
+      </div>
+      {% endwith %}
+    {% empty %}
+      <p class="text-muted" style="font-size:.875rem">No candidates.</p>
+    {% endfor %}
+  </div>
+</div>
+{% empty %}
+  <div class="card">
+    <div class="card__body text-center" style="padding:2rem">
+      <p class="text-muted">No results available.</p>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

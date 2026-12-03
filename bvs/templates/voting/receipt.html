@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Vote Receipt — BVS{% endblock %}
+{% block content %}
+<div style="max-width:var(--form-max);margin-inline:auto;padding-block:2rem">
+  <div class="card animate-fade-up">
+    <div class="card__body text-center" style="padding:2.5rem">
+      <div style="font-size:3.5rem;margin-bottom:1rem">✅</div>
+      <h2>Vote Cast Successfully</h2>
+      <p class="text-muted mt-1 mb-4">
+        Your vote for <strong>{{ election.title }}</strong> has been recorded.
+      </p>
+
+      {% if votes %}
+        <div style="background:var(--gray-50);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem;text-align:left">
+          <div class="text-muted mb-2" style="font-size:.8125rem;text-transform:uppercase;letter-spacing:.05em">Your receipt codes</div>
+          {% for vote in votes %}
+            <div class="flex items-center justify-between mb-1" style="font-size:.875rem">
+              <span class="text-muted">{{ vote.position.title }}</span>
+              <code style="font-size:.8125rem;background:var(--white);padding:.2rem .5rem;border-radius:var(--radius-sm);border:1px solid var(--gray-200)">
+                {{ vote.receipt_code }}
+              </code>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="text-muted mb-4" style="font-size:.8125rem">
+          Save these receipt codes. They prove you voted without revealing who you voted for.
+        </p>
+      {% endif %}
+
+      <div class="flex gap-2 justify-center flex-wrap">
+        <a href="{% url 'voting:home' %}" class="btn btn--outline">Back to Elections</a>
+        {% if election.results_visible %}
+          <a href="{% url 'voting:results' election.pk %}" class="btn btn--primary">View Results</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

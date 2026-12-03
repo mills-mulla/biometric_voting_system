@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Cast Vote — {{ election.title }}{% endblock %}
+{% block content %}
+<div style="max-width:640px;margin-inline:auto">
+  <div class="mb-4">
+    <h2>{{ election.title }}</h2>
+    <div class="flex items-center gap-2 mt-2 flex-wrap">
+      <span class="text-muted" style="font-size:.875rem">
+        {{ progress.voted }} of {{ progress.total }} position{{ progress.total|pluralize }} selected
+      </span>
+      <div class="progress" style="flex:1;min-width:120px">
+        <div class="progress__bar" style="width:{{ progress.percent }}%"></div>
+      </div>
+      <span class="text-brand fw-600" style="font-size:.875rem">{{ progress.percent }}%</span>
+    </div>
+  </div>
+
+  {% if review_mode %}
+  <!-- ── Review page ── -->
+  <div class="card animate-fade-up mb-3">
+    <div class="card__header">
+      <div class="card__title">Review your ballot</div>
+      <div class="card__subtitle">Check your selections before submitting</div>
+    </div>
+    <div class="card__body">
+      {% for position in positions %}
+        <div class="mb-3" style="padding-bottom:1rem;border-bottom:1px solid var(--gray-100)">
+          <div class="text-muted" style="font-size:.8125rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem">
+            {{ position.title }}
+          </div>
+          {% with candidate=selections|default_if_none:None %}
+            {% if position.pk|stringformat:'s' in selections %}
+              {% with c=selections|default_if_none:None %}
+                <div class="flex items-center gap-2">
+                  {% with sel=selections %}
+                    {% for pk, cand in selections.items %}
+                      {% if pk == position.pk|stringformat:'s' %}
+                        {% if cand.image %}
+                          <img src="{{ cand.image.url }}" alt="{{ cand.name }}"
+                               style="width:40px;height:40px;border-radius:50%;object-fit:cover">
+                        {% else %}
+                          <div class="avatar" style="width:40px;height:40px;font-size:.875rem">{{ cand.name|first|upper }}</div>
+                        {% endif %}
+                        <div>
+                          <div class="fw-600">{{ cand.name }}</div>
+                          {% if cand.party %}<div class="text-muted" style="font-size:.8125rem">{{ cand.party }}</div>{% endif %}
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  {% endwith %}
+                </div>
+              {% endwith %}
+            {% else %}
+              <span class="text-danger" style="font-size:.875rem">⚠ Not selected</span>
+            {% endif %}
+          {% endwith %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="card__footer">
+      <div class="flex gap-2 flex-wrap">
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="edit" class="btn btn--outline">← Edit Ballot</button>
+        </form>
+        <form method="post" onsubmit="return confirm('Submit your final ballot? This cannot be changed.')">
+          {% csrf_token %}
+          <button type="submit" name="confirm" class="btn btn--primary">✅ Confirm & Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ── Voting form ── -->
+  <form method="post" id="ballotForm">
+    {% csrf_token %}
+    {% for position in positions %}
+    <div class="card mb-3 animate-fade-up">
+      <div class="card__header">
+        <div>
+          <div class="card__title" style="font-size:1rem">{{ position.title }}</div>
+          <div class="card__subtitle">Select one candidate</div>
+        </div>
+        {% if position.pk|stringformat:'s' in selections %}
+          <span class="badge badge--approved">✓ Selected</span>
+        {% endif %}
+      </div>
+      <div class="card__body">
+        {% for candidate in position.candidates.all %}
+          {% if candidate.is_active %}
+          <label class="candidate-card mb-2 {% if selections|default_if_none:'' %}{% for pk, c in selections.items %}{% if pk == position.pk|stringformat:'s' and c.pk == candidate.pk %}selected{% endif %}{% endfor %}{% endif %}"
+                 for="c_{{ candidate.pk }}">
+            <input type="radio" id="c_{{ candidate.pk }}"
+                   name="candidate_{{ position.pk }}"
+                   value="{{ candidate.pk }}"
+                   {% for pk, c in selections.items %}{% if pk == position.pk|stringformat:'s' and c.pk == candidate.pk %}checked{% endif %}{% endfor %}>
+            {% if candidate.image %}
+              <img class="candidate-card__img" src="{{ candidate.image.url }}" alt="{{ candidate.name }}">
+            {% else %}
+              <div class="candidate-card__placeholder">{{ candidate.name|first|upper }}</div>
+            {% endif %}
+            <div class="candidate-card__info">
+              <div class="candidate-card__name">{{ candidate.name }}</div>
+              {% if candidate.party %}
+                <div class="candidate-card__party">{{ candidate.party }}</div>
+              {% endif %}
+              {% if candidate.bio %}
+                <div style="font-size:.8125rem;color:var(--gray-500);margin-top:.25rem">
+                  {{ candidate.bio|truncatewords:15 }}
+                </div>
+              {% endif %}
+            </div>
+          </label>
+          {% endif %}
+        {% empty %}
+          <p class="text-muted" style="font-size:.875rem">No candidates for this position.</p>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="flex gap-2 justify-between flex-wrap mb-4">
+      <button type="submit" name="save" class="btn btn--outline">Save Progress</button>
+      <button type="submit" name="review" class="btn btn--primary btn--lg">
+        Review Ballot →
+      </button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+
+<script>
+// Auto-highlight selected candidate cards
+document.querySelectorAll('.candidate-card input[type="radio"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    const name = this.name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      r.closest('.candidate-card').classList.toggle('selected', r.checked);
+    });
+  });
+});
+</script>
+{% endblock %}
