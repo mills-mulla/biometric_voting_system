@@ -146,7 +146,10 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    CSRF_TRUSTED_ORIGINS = ['https://' + h.lstrip('.') for h in ALLOWED_HOSTS if h]
+    CSRF_TRUSTED_ORIGINS = [
+        'https://' + h if not h.startswith('.') else 'https://*' + h
+        for h in ALLOWED_HOSTS
+    ]
 
 # Celery — REDIS_URL is provided by Render's Redis service
 CELERY_BROKER_URL = env('REDIS_URL', 'redis://redis:6379/0')
