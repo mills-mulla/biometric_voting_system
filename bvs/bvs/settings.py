@@ -138,13 +138,15 @@ SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 if not DEBUG:
-    SECURE_SSL_REDIRECT = True
+    # Render terminates TLS at the edge and handles HTTPS redirect itself.
+    # Setting SECURE_SSL_REDIRECT=True here causes redirect loops.
+    SECURE_SSL_REDIRECT = False
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     CSRF_COOKIE_SECURE = True
-    # Render terminates TLS at the edge — trust its forwarded proto header
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    CSRF_TRUSTED_ORIGINS = ['https://' + h.lstrip('.') for h in ALLOWED_HOSTS if h]
 
 # Celery — REDIS_URL is provided by Render's Redis service
 CELERY_BROKER_URL = env('REDIS_URL', 'redis://redis:6379/0')
